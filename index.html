@@ -775,11 +775,11 @@ function sceneSvg(){
 /* ================= 데이터 / API ================= */
 const DEMO = !API_URL;
 const DEMO_FINDS = {
-  m1:{name:'내가 제일 좋아하는 선생님', hint:'선생님 옆에서 나도 같이 브이!'},
-  m2:{name:'내가 제일 좋아하는 친구', hint:'베프랑 나랑 같이 하트!'},
-  m3:{name:'검은색 안경 낀 사람', hint:'안경 쓴 사람을 찾아서 나도 같이 찰칵'},
-  m4:{name:'나랑 생일 달이 같은 사람', hint:'"몇 월생이에요?" 물어보고 같은 달이면 나도 같이 찰칵'},
-  m5:{name:'산타 모자나 루돌프 머리띠를 쓴 사람', hint:'크리스마스 소품 쓴 사람 찾아서 나도 같이 한 장'}
+  m1:{name:'내가 제일 좋아하는 친구', hint:''},
+  m2:{name:'내가 제일 좋아하는 선생님', hint:''},
+  m3:{name:'검은색 안경 낀 사람', hint:''},
+  m4:{name:'나랑 생일 달이 같은 사람', hint:''},
+  m5:{name:'산타 모자나 루돌프 머리띠를 쓴 사람', hint:''}
 }
 const DEMO_STOPS = { lobby:{name:'본관 로비',key:'demo-lobby'}, store:{name:'매점 앞',key:'demo-store'}, stand:{name:'운동장 스탠드',key:'demo-stand'}, gym:{name:'체육관',key:'demo-gym'} };
 const TEAMS = { challenge:'도전팀', creation:'창조팀', soaring:'웅비팀' };
@@ -1316,9 +1316,9 @@ const FESTIVAL = {
     ['응급의료기관(미래아동병원)', '052-250-7000']
   ],
   findMe: {
-    desc: '트레이너 사진 미션! 아래 다섯 사람을 찾아서 꼭 나도 같이 나오게 사진을 찍으세요. 다섯 장을 모두 인증해야 상품을 받을 수 있어요.',
-    how: ['미션을 누르면 카메라가 켜져요', '찾은 사람과 꼭 본인(나)이 같이 나오게 찍기! 그 사람만 찍거나 혼자 찍은 사진은 인정 안 돼요', '사진은 바로 학생회 구글 드라이브로 저장돼요', '5개를 모두 찍으면 4층 홈베이스에서 확인받고 상품 받기'],
-    prize: '[상품]', place: '4층 홈베이스'
+    desc: '트레이너 사진 미션! 아래 다섯 사람을 찾아서 꼭 나도 같이 나오게 사진을 찍으세요. 다섯 장을 모두 인증해야 상품을 받을 수 있어요. 2·3교시에만, 선착순 100명!',
+    how: ['미션을 누르면 카메라가 켜져요', '찾은 사람과 꼭 본인(나)이 같이 나오게 찍기! 그 사람만 찍거나 혼자 찍은 사진은 인정 안 돼요', '사진은 바로 학생회 구글 드라이브로 저장돼요', '5개를 모두 찍으면 4층 홈베이스에서 확인받고 상품 받기 (선착순 100명)'],
+    prize: '비밀', place: '4층 홈베이스', limit: '선착순 100명 (2·3교시에만 진행)'
   }
 };
 
@@ -1399,8 +1399,8 @@ function openInfo(id){
       <div class="progress" role="progressbar" aria-label="미션 진행률" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${n}"><i style="width:${list.length ? n / list.length * 100 : 0}%"></i></div>
       <div class="finds">${list.map((f, i) => { const got = S.found.includes(f.id); return `<div class="find ${got?'got':''}"><div class="fa">${monSvg(FIND_MON[i % FIND_MON.length])}</div><div style="min-width:0;flex:1"><b>미션 ${i+1}. ${tx(f.name)}</b><small>${got ? '인증 완료! 다시 찍으면 새 사진으로 바뀌어요' : tx(f.hint || '')}</small></div>${S.card ? `<button type="button" class="mis-btn${got?' done':''}" data-mis="${esc(f.id)}">${got ? '다시 찍기' : '찍기'}</button>` : ''}</div>`; }).join('')}</div>
       ${S.card ? '' : '<p class="hint">트레이너 카드를 먼저 발급받아야 참여할 수 있어요.</p>'}
-      ${n >= list.length && list.length ? '<div class="complete"><strong>미션 5개 완료!</strong>4층 홈베이스에서 확인받고 상품을 받아 가세요</div>' : ''}
-      <div class="callout">상품: ${tx(F.findMe.prize)}<br>장소: ${tx(F.findMe.place)}</div>`;
+      ${n >= list.length && list.length ? '<div class="complete"><strong>미션 5개 완료!</strong>지금 바로 4층 홈베이스로! 선착순 100명까지 상품을 받아요</div>' : ''}
+      <div class="callout">진행: ${tx(F.findMe.limit)}<br>상품: ${tx(F.findMe.prize)}<br>장소: ${tx(F.findMe.place)}</div>`;
   }
 
   $('infoHub').hidden = true; $('infoDetail').hidden = false;
@@ -1432,7 +1432,7 @@ const FIND_MON = [96, 100, 92, 98, 94]; // 숨은 친구로 나오는 전설급 
 let rvStream = null, rvTarget = null;
 function findIndex(id){ const list = FINDS.length ? FINDS : Object.keys(DEMO_FINDS).map(k => ({id:k})); return Math.max(0, list.findIndex(f => f.id === id)); }
 
-function missionList(){ return FINDS.length ? FINDS : Object.keys(DEMO_FINDS).map(k => ({id:k, name:DEMO_FINDS[k].name, hint:DEMO_FINDS[k].hint})); }
+function missionList(){ return Object.keys(DEMO_FINDS).map(k => ({id:k, name:DEMO_FINDS[k].name, hint:DEMO_FINDS[k].hint})); }
 let rvFacing = 'user';
 async function doFind(target){ openMission(target); }  // 예전 QR 주소로 들어와도 미션 화면으로
 
