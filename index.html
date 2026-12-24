@@ -402,6 +402,12 @@ nav.tabs button[aria-current=page]{background:var(--cell-blue)}
 .ltable.clubs{table-layout:fixed}
 .ltable.clubs td{word-break:keep-all;overflow-wrap:anywhere}
 .ltable.clubs .rm{white-space:normal;font-size:12px;padding:6px 3px}
+.reveal video.mirror{transform:scaleX(-1)}
+.reveal .rv-char{left:auto;right:max(14px,env(safe-area-inset-right));top:auto;bottom:calc(150px + env(safe-area-inset-bottom));width:min(30vw,130px);transform:none;animation:none}
+.mis-btn{flex:none;border:2.5px solid var(--ink);border-radius:999px;background:linear-gradient(180deg,#5FE08E,#1FB063);color:#FFF;font-family:var(--display);font-size:17px;padding:8px 14px;min-height:44px;cursor:pointer;text-shadow:1.5px 0 0 var(--ink),-1.5px 0 0 var(--ink),0 1.5px 0 var(--ink),0 -1.5px 0 var(--ink)}
+.mis-btn.done{background:#FFF;color:var(--ink);text-shadow:none;font-family:var(--pixel);font-size:13px}
+.find.got{background:#EAF7E1}
+.find:not(.got) .fa{filter:none;opacity:.55}
 /* 낮 하늘 AR 배경 */
 .stage{background:linear-gradient(180deg,#5DB8EE 0,#A9DCF8 48%,#A6DE6E 48%,#7DAF66 100%)}
 .reveal{background:linear-gradient(180deg,#5DB8EE 0,#A9DCF8 60%,#A6DE6E 100%)}
@@ -597,21 +603,21 @@ nav.tabs button[aria-current=page]{background:var(--cell-blue)}
 </div>
 <canvas id="scanCanvas" hidden></canvas>
 
-<section class="reveal" id="reveal" hidden aria-label="나를 찾아줘 AR">
+<section class="reveal" id="reveal" hidden aria-label="나를 찾아줘 사진 미션">
   <video id="rvCam" playsinline muted autoplay hidden></video>
   <div class="confetti" id="rvConfetti" aria-hidden="true"></div>
-  <div class="rv-top"><span class="pill">나를 찾아줘</span><button class="pill pill-btn" type="button" id="rvClose">닫기</button></div>
+  <div class="rv-top"><span class="pill">나를 찾아줘</span><span style="display:flex;gap:8px"><button class="pill pill-btn" type="button" id="rvFlip">카메라 전환</button><button class="pill pill-btn" type="button" id="rvClose">닫기</button></span></div>
   <div class="rv-title" id="rvTitle" aria-live="polite"></div>
   <div class="rv-char" id="rvChar"><div class="art" id="rvArt"></div></div>
   <div class="rv-bottom">
-    <button class="btn" type="button" id="rvShotBtn">인증샷 찍기</button>
-    <button class="btn blue small" type="button" id="rvCamBtn" hidden>카메라 켜고 같이 찍기</button>
+    <button class="btn" type="button" id="rvShotBtn">같이 찍기</button>
+    <button class="btn blue small" type="button" id="rvCamBtn" hidden>카메라 켜기</button>
   </div>
   <div class="rv-shot" id="rvShot" hidden>
     <img id="rvImg" alt="나를 찾아줘 인증샷">
     <p id="rvStatus">구글 드라이브에 저장하는 중…</p>
     <button class="btn small" type="button" id="rvRetake">다시 찍기</button>
-    <button class="btn blue small" type="button" id="rvDone">완료</button>
+    <button class="btn blue small" type="button" id="rvDone">미션 목록으로</button>
   </div>
 </section>
 
@@ -769,12 +775,12 @@ function sceneSvg(){
 /* ================= 데이터 / API ================= */
 const DEMO = !API_URL;
 const DEMO_FINDS = {
-  find1:{name:'[숨은 산타 1]', hint:'[힌트: 1층 어딘가]', key:'demo-f1'},
-  find2:{name:'[숨은 산타 2]', hint:'[힌트: 2층 어딘가]', key:'demo-f2'},
-  find3:{name:'[숨은 산타 3]', hint:'[힌트: 3층 어딘가]', key:'demo-f3'},
-  find4:{name:'[숨은 산타 4]', hint:'[힌트: 4층 어딘가]', key:'demo-f4'},
-  find5:{name:'[숨은 산타 5]', hint:'[힌트: 운동장 어딘가]', key:'demo-f5'}
-};
+  m1:{name:'내가 제일 좋아하는 선생님', hint:'선생님 옆에서 나도 같이 브이!'},
+  m2:{name:'내가 제일 좋아하는 친구', hint:'베프랑 나랑 같이 하트!'},
+  m3:{name:'검은색 안경 낀 사람', hint:'안경 쓴 사람을 찾아서 나도 같이 찰칵'},
+  m4:{name:'나랑 생일 달이 같은 사람', hint:'"몇 월생이에요?" 물어보고 같은 달이면 나도 같이 찰칵'},
+  m5:{name:'산타 모자나 루돌프 머리띠를 쓴 사람', hint:'크리스마스 소품 쓴 사람 찾아서 나도 같이 한 장'}
+}
 const DEMO_STOPS = { lobby:{name:'본관 로비',key:'demo-lobby'}, store:{name:'매점 앞',key:'demo-store'}, stand:{name:'운동장 스탠드',key:'demo-stand'}, gym:{name:'체육관',key:'demo-gym'} };
 const TEAMS = { challenge:'도전팀', creation:'창조팀', soaring:'웅비팀' };
 
@@ -804,15 +810,12 @@ function demoApi(action, p){
       db.cards.push(card); save(); return {card, remaining: free.length - 1};
     }
     case 'me': { const c = auth(); const catches = {}; db.catches.filter(x=>x.no===c.no).forEach(x=>catches[x.id]=(catches[x.id]||0)+1); return {card:c, visits: visitsOf(c.no), catches, stops, finds, found: foundOf(c.no)}; }
-    case 'find': { const c = auth(); const f = DEMO_FINDS[p.target]; if(!f || f.key !== p.key) throw new Error('나를 찾아줘 QR이 아니에요.');
-      const before = foundOf(c.no); const already = before.includes(p.target); if(!already){ db.finds.push({no:c.no, id:p.target}); before.push(p.target); save(); }
-      return {target:p.target, name:f.name, already, found:before}; }
-    case 'findPhoto': { auth(); return {url:'', demo:true}; }
+    case 'findPhoto': { const c = auth(); if(!DEMO_FINDS[p.target]) throw new Error('잘못된 미션이에요.'); if(!foundOf(c.no).includes(p.target)){ db.finds.push({no:c.no, id:p.target}); save(); } return {url:'', demo:true, found: foundOf(c.no)}; }
     case 'visit': { const c = auth(); const s = DEMO_STOPS[p.stop]; if(!s || s.key !== p.key) throw new Error('남목몬고 스탬프 QR이 아니에요.');
       const before = visitsOf(c.no); const already = before.includes(p.stop); if(!already){ db.visits.push({no:c.no, stop:p.stop}); before.push(p.stop); save(); }
       return {stop:p.stop, stopName:s.name, already, visits:before}; }
     case 'catch': { const c = auth(); db.catches.push({no:c.no, id:Number(p.monId)}); save(); return {id:Number(p.monId)}; }
-    case 'qrs': { if (String(p.pin) !== '0000') throw new Error('관리자 비밀번호가 달라요. (데모: 0000)'); return Object.keys(DEMO_STOPS).map(k=>({type:'stop', id:k, name:DEMO_STOPS[k].name, key:DEMO_STOPS[k].key})).concat(Object.keys(DEMO_FINDS).map(k=>({type:'find', id:k, name:DEMO_FINDS[k].name, key:DEMO_FINDS[k].key}))); }
+    case 'qrs': { if (String(p.pin) !== '0000') throw new Error('관리자 비밀번호가 달라요. (데모: 0000)'); return Object.keys(DEMO_STOPS).map(k=>({type:'stop', id:k, name:DEMO_STOPS[k].name, key:DEMO_STOPS[k].key})); }
   }
   throw new Error('알 수 없는 요청');
 }
@@ -1313,8 +1316,8 @@ const FESTIVAL = {
     ['응급의료기관(미래아동병원)', '052-250-7000']
   ],
   findMe: {
-    desc: '[이벤트 소개 — 예: 축제장 어딘가에 숨은 선생님을 찾아라!]',
-    how: ['[참여 방법 1]', '[참여 방법 2]', '[참여 방법 3]'],
+    desc: '트레이너 사진 미션! 아래 다섯 사람을 찾아서 꼭 나도 같이 나오게 사진을 찍으세요. 다섯 장을 모두 인증해야 상품을 받을 수 있어요.',
+    how: ['미션을 누르면 카메라가 켜져요', '찾은 사람과 꼭 본인(나)이 같이 나오게 찍기! 그 사람만 찍거나 혼자 찍은 사진은 인정 안 돼요', '사진은 바로 학생회 구글 드라이브로 저장돼요', '5개를 모두 찍으면 4층 홈베이스에서 확인받고 상품 받기'],
     prize: '[상품]', place: '4층 홈베이스'
   }
 };
@@ -1335,7 +1338,7 @@ const SECTIONS = [
   { id:'hq',       name:'학생회 본부',      sub:'본부 · 푸드트럭 · 포토부스', c:'green' },
   { id:'stage',    name:'어울림 예술제',    sub:'1부 · 2부 · 좌석배치도', c:'blue' },
   { id:'safety',   name:'안전 수칙',        sub:'안전 기본 수칙 · 비상연락망', c:'green' },
-  { id:'findMe',   name:'나를 찾아줘',      sub:'AR 숨은 친구 찾기', c:'green' }
+  { id:'findMe',   name:'나를 찾아줘',      sub:'같이 찍는 사진 미션 5개', c:'green' }
 ]
 let stagePart = 1, clubFilter = '전체';
 ICO.safety = `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 4L37 10V21C37 30 30 37 22 40C14 37 7 30 7 21V10Z" fill="#1FB063" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M15 22L20 27L29 16" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1389,20 +1392,21 @@ function openInfo(id){
       <span class="pill-h green" style="font-size:20px;margin-top:6px">비상연락망</span>
       <div class="tbl-wrap"><table class="ltable"><tbody>${F.contacts.map(([k, v]) => `<tr><td class="gn" style="text-align:left">${tx(k)}</td><td class="t">${v.split(', ').map(n => `<a href="tel:${n.replace(/\D/g,'')}">${tx(n)}</a>`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
   if (id === 'findMe'){
-    const list = FINDS.length ? FINDS : Object.keys(DEMO_FINDS).map(k => ({id:k, name:DEMO_FINDS[k].name, hint:DEMO_FINDS[k].hint}));
+    const list = missionList();
     const n = list.filter(f => S.found.includes(f.id)).length;
     body = `<p style="margin:0;font-weight:700;line-height:1.6">${tx(F.findMe.desc)}</p><b class="label">참여 방법</b><ol class="steps">${F.findMe.how.map(h => `<li>${tx(h)}</li>`).join('')}</ol>
-      <div class="dex-head"><b style="font-size:24px">AR 숨은 친구 찾기</b><span class="label">${n} / ${list.length}</span></div>
-      <p class="hint">학교 곳곳에 숨은 QR을 찾아 찍으면 AR로 친구가 튀어나와요. 인증샷은 구글 드라이브에 자동 저장돼요.</p>
-      <div class="finds">${list.map((f, i) => { const got = S.found.includes(f.id); return `<div class="find ${got?'got':''}"><div class="fa">${monSvg(FIND_MON[i % FIND_MON.length])}</div><div style="min-width:0"><b>${got ? tx(f.name) : '???'}</b><small>${tx(f.hint || '')}</small></div>${got ? '<span class="ok">찾았다!</span>' : ''}</div>`; }).join('')}</div>
-      ${S.card ? '<button class="btn blue" type="button" id="findScanBtn">QR 찍으러 가기</button>' : '<p class="hint">트레이너 카드를 먼저 발급받아야 참여할 수 있어요.</p>'}
+      <div class="dex-head"><b style="font-size:24px">사진 미션</b><span class="label">${n} / ${list.length}</span></div>
+      <div class="progress" role="progressbar" aria-label="미션 진행률" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${n}"><i style="width:${list.length ? n / list.length * 100 : 0}%"></i></div>
+      <div class="finds">${list.map((f, i) => { const got = S.found.includes(f.id); return `<div class="find ${got?'got':''}"><div class="fa">${monSvg(FIND_MON[i % FIND_MON.length])}</div><div style="min-width:0;flex:1"><b>미션 ${i+1}. ${tx(f.name)}</b><small>${got ? '인증 완료! 다시 찍으면 새 사진으로 바뀌어요' : tx(f.hint || '')}</small></div>${S.card ? `<button type="button" class="mis-btn${got?' done':''}" data-mis="${esc(f.id)}">${got ? '다시 찍기' : '찍기'}</button>` : ''}</div>`; }).join('')}</div>
+      ${S.card ? '' : '<p class="hint">트레이너 카드를 먼저 발급받아야 참여할 수 있어요.</p>'}
+      ${n >= list.length && list.length ? '<div class="complete"><strong>미션 5개 완료!</strong>4층 홈베이스에서 확인받고 상품을 받아 가세요</div>' : ''}
       <div class="callout">상품: ${tx(F.findMe.prize)}<br>장소: ${tx(F.findMe.place)}</div>`;
   }
 
   $('infoHub').hidden = true; $('infoDetail').hidden = false;
   $('infoDetail').innerHTML = `<button class="back" type="button" id="infoBack">◀ 축제 안내</button><div class="panel"><div style="display:flex;align-items:center;gap:10px">${ICO[id]}<h2 class="${sec.c}">${sec.name}</h2></div>${body}</div>`;
   $('infoBack').addEventListener('click', () => { openInfo(null); window.scrollTo(0,0); });
-  const fsb = $('findScanBtn'); if (fsb) fsb.addEventListener('click', openScanner);
+  $('infoDetail').querySelectorAll('[data-mis]').forEach(b => b.addEventListener('click', () => openMission(b.dataset.mis)));
   $('infoDetail').querySelectorAll('[data-bld]').forEach(b => b.addEventListener('click', () => { clubFilter = b.dataset.bld; openInfo('clubs'); }));
   $('infoDetail').querySelectorAll('[data-part]').forEach(b => b.addEventListener('click', () => { stagePart = Number(b.dataset.part); openInfo('stage'); }));
   window.scrollTo(0,0);
@@ -1428,42 +1432,42 @@ const FIND_MON = [96, 100, 92, 98, 94]; // 숨은 친구로 나오는 전설급 
 let rvStream = null, rvTarget = null;
 function findIndex(id){ const list = FINDS.length ? FINDS : Object.keys(DEMO_FINDS).map(k => ({id:k})); return Math.max(0, list.findIndex(f => f.id === id)); }
 
-async function doFind(target, key){
-  if (!S.card){ lsSet('nmg_pending_find', {find: target, key}); toast('트레이너 카드를 먼저 발급받으면 바로 이어서 찾을 수 있어요'); show('Register'); return; }
-  try {
-    const r = await api('find', { no:S.card.no, token:S.card.token, target, key });
-    S.found = r.found; saveS();
-    openReveal(r);
-  } catch(err){ toast(err.message); }
-}
+function missionList(){ return FINDS.length ? FINDS : Object.keys(DEMO_FINDS).map(k => ({id:k, name:DEMO_FINDS[k].name, hint:DEMO_FINDS[k].hint})); }
+let rvFacing = 'user';
+async function doFind(target){ openMission(target); }  // 예전 QR 주소로 들어와도 미션 화면으로
 
-function openReveal(r){
-  rvTarget = r;
-  const idx = findIndex(r.target);
+function openMission(id){
+  if (!S.card){ toast('트레이너 카드를 먼저 발급받아 주세요'); show('Register'); return; }
+  const list = missionList(), idx = Math.max(0, list.findIndex(f => f.id === id)), m = list[idx];
+  if (!m) return;
+  rvTarget = { target: m.id, name: m.name, idx };
   $('rvArt').innerHTML = monSvg(FIND_MON[idx % FIND_MON.length]);
-  $('rvTitle').innerHTML = `${r.already ? '또 만났다!' : '찾았다!'}<small>${esc(String(r.name).replace(/^\[|\]$/g,''))}</small>`;
-  $('rvShot').hidden = true;
-  const cf = $('rvConfetti'); cf.innerHTML = '';
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    const cols = ['#1C8FE0','#1FB063','#F2B33D','#FFFFFF','#E0453A'];
-    for (let i = 0; i < 40; i++){ const e = document.createElement('i'); e.style.left = Math.random()*100 + '%'; e.style.background = cols[i % cols.length]; e.style.animationDelay = (Math.random()*.8) + 's'; e.style.animationDuration = (1.8 + Math.random()*1.4) + 's'; cf.appendChild(e); }
-  }
+  $('rvTitle').innerHTML = `미션 ${idx + 1}<small>${esc(m.name)}와(과) <b>나도 같이</b> 찍기</small>`;
+  $('rvShot').hidden = true; $('rvConfetti').innerHTML = '';
   $('reveal').hidden = false;
   startRvCam();
 }
+function confetti(){
+  const cf = $('rvConfetti'); cf.innerHTML = '';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['#1C8FE0','#1FB063','#F2B33D','#FFFFFF','#E0453A'];
+  for (let i = 0; i < 40; i++){ const e = document.createElement('i'); e.style.left = Math.random()*100 + '%'; e.style.background = cols[i % cols.length]; e.style.animationDelay = (Math.random()*.8) + 's'; e.style.animationDuration = (1.8 + Math.random()*1.4) + 's'; cf.appendChild(e); }
+}
 async function startRvCam(){
+  stopRvCam();
   try {
-    rvStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment', width:{ideal:1280} }, audio:false });
-    const v = $('rvCam'); v.srcObject = rvStream; v.hidden = false; await v.play();
+    rvStream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode: rvFacing, width:{ideal:1280} }, audio:false });
+    const v = $('rvCam'); v.srcObject = rvStream; v.hidden = false; v.classList.toggle('mirror', rvFacing === 'user'); await v.play();
     $('rvCamBtn').hidden = true;
-  } catch(e){ $('rvCamBtn').hidden = false; }
+  } catch(e){ $('rvCamBtn').hidden = false; toast(location.protocol !== 'https:' ? '카메라는 https 주소에서만 켜져요' : '카메라 권한을 허용해 주세요'); }
 }
 function stopRvCam(){ if (rvStream){ rvStream.getTracks().forEach(t => t.stop()); rvStream = null; } $('rvCam').hidden = true; }
 function closeReveal(){ stopRvCam(); $('reveal').hidden = true; if (current === 'Info') openInfo('findMe'); }
 $('rvClose').addEventListener('click', closeReveal);
 $('rvDone').addEventListener('click', closeReveal);
 $('rvCamBtn').addEventListener('click', startRvCam);
-$('rvRetake').addEventListener('click', () => { $('rvShot').hidden = true; });
+$('rvFlip').addEventListener('click', () => { rvFacing = rvFacing === 'user' ? 'environment' : 'user'; startRvCam(); });
+$('rvRetake').addEventListener('click', () => { $('rvShot').hidden = true; $('rvConfetti').innerHTML = ''; });
 
 function svgToImage(svg){
   return new Promise((res, rej) => { const img = new Image(); img.onload = () => res(img); img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
@@ -1474,22 +1478,24 @@ async function makeShot(){
   const v = $('rvCam');
   if (rvStream && v.videoWidth){
     const s = Math.max(W / v.videoWidth, H / v.videoHeight), dw = v.videoWidth * s, dh = v.videoHeight * s;
+    if (rvFacing === 'user'){ ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1); }
     ctx.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    if (rvFacing === 'user') ctx.restore();
   } else {
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5DB8EE'); g.addColorStop(.6, '#A9DCF8'); g.addColorStop(1, '#A6DE6E'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
   try {
     const img = await svgToImage($('rvArt').innerHTML);
-    ctx.drawImage(img, W/2 - 230, H*.44 - 230, 460, 460);
+    ctx.drawImage(img, W - 250, H - 150 - 230, 230, 230);
   } catch(e){}
   ctx.fillStyle = 'rgba(255,253,248,.95)'; ctx.fillRect(0, H - 150, W, 150);
   ctx.fillStyle = '#1C8FE0'; for (let x = 0; x < W; x += 40){ ctx.fillRect(x, H - 150, 20, 10); }
   ctx.fillStyle = '#1E2233'; ctx.textAlign = 'center';
   const disp = getComputedStyle(document.documentElement).getPropertyValue('--display');
-  ctx.font = `52px ${disp}`; ctx.fillText('남목몬고 · 나를 찾아줘', W/2, H - 82);
-  ctx.font = `30px ${getComputedStyle(document.documentElement).getPropertyValue('--body')}`;
+  ctx.font = `48px ${disp}`; ctx.fillText(`나를 찾아줘 · 미션 ${rvTarget.idx + 1}`, W/2, H - 84);
+  ctx.font = `26px ${getComputedStyle(document.documentElement).getPropertyValue('--body')}`;
   const nm = String(rvTarget.name).replace(/^\[|\]$/g,'');
-  ctx.fillText(`${nm}  ·  #${pad3(S.card.no)} ${S.card.nickname}  ·  12.29 송백제`, W/2, H - 36);
+  ctx.fillText(`${nm}  ·  ${S.card.sid ? S.card.sid + ' ' : ''}${S.card.nickname}  ·  12.29 송백제`, W/2, H - 36);
   return cv.toDataURL('image/jpeg', .82);
 }
 $('rvShotBtn').addEventListener('click', async () => {
@@ -1498,10 +1504,13 @@ $('rvShotBtn').addEventListener('click', async () => {
   try { data = await makeShot(); }
   catch(e){ toast('사진을 만들지 못했어요. 다시 눌러 주세요'); btn.disabled = false; return; }
   $('rvImg').src = data; $('rvShot').hidden = false; $('rvRetake').hidden = true; $('rvDone').hidden = true;
-  $('rvStatus').textContent = '구글 드라이브에 저장하는 중…';
+  $('rvStatus').textContent = '구글 드라이브에 저장하는 중… 잠시만요';
   try {
     const r = await api('findPhoto', { no:S.card.no, token:S.card.token, target: rvTarget.target, image: data });
-    $('rvStatus').innerHTML = r.demo ? '데모 모드라 드라이브엔 안 올라가요.<br>서버를 연결하면 자동 저장돼요!' : '구글 드라이브에 저장 완료!<br>4층 홈베이스에서 확인해 드려요';
+    if (r.found) { S.found = r.found; saveS(); }
+    const left = missionList().length - S.found.length;
+    $('rvStatus').innerHTML = (r.demo ? '데모 모드라 드라이브엔 안 올라가요.<br>' : '구글 드라이브에 저장 완료!<br>') + (left > 0 ? `미션 인증! 남은 미션 ${left}개` : '미션 5개 모두 완료! 4층 홈베이스로 가세요');
+    confetti();
   } catch(err){ $('rvStatus').textContent = '저장 실패: ' + err.message; }
   $('rvRetake').hidden = false; $('rvDone').hidden = false; btn.disabled = false;
 });
