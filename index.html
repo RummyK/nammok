@@ -482,10 +482,10 @@ nav.tabs button[aria-current=page]{background:var(--cell-blue)}
       </div>
       <div class="stats">
         <div class="stat"><b id="statDex">0</b><span>도감 / 100</span></div>
-        <div class="stat"><b id="statStamp">0</b><span id="statStampLabel">도장</span></div>
+        <div class="stat"><b id="statStamp">0</b><span id="statStampLabel">보물</span></div>
         <div class="stat"><b id="statBall">0</b><span>남은 볼</span></div>
       </div>
-      <p class="hint" style="text-align:center">화면을 캡처해 두면 부스 입장할 때 보여주기 편해요.<br>도장 1개를 찍을 때마다 볼이 5개씩 충전돼요.</p>
+      <p class="hint" style="text-align:center">이 화면을 꼭 캡처해 두세요! 트레이너 번호는 무대 공연 중 <b>행운권 추첨</b>에 쓰일 수 있어요.<br>보물 1개를 찾을 때마다 게임용 남목볼이 5개씩 충전돼요.</p>
     </div>
   </section>
 
@@ -494,12 +494,12 @@ nav.tabs button[aria-current=page]{background:var(--cell-blue)}
     <div class="wrap">
       <div class="panel">
         <h2>보물찾기 랠리</h2>
-        <p class="hint">학교 곳곳에 붙은 남목몬고 QR을 카메라로 찍으면 도장이 찍혀요. 모두 모으면 본부에서 상품을 받을 수 있어요!</p>
+        <p class="hint">학교 곳곳에 붙은 남목몬고 QR을 카메라로 찍으면 도장이 찍혀요. 모두 모으면 4층 홈베이스에서 간식을 받아요!<br>※ 리플렛 도장판(부스 탐방 퀘스트)과는 별개 이벤트라 출석 인정·포토부스 이용과는 상관없어요.</p>
         <div class="progress" role="progressbar" aria-label="보물찾기 진행률" aria-valuemin="0" id="stampBar"><i id="stampFill" style="width:0"></i></div>
         <div class="stamps" id="stamps"></div>
         <button class="btn blue" type="button" id="scanBtn">QR 카메라 스캔 켜기</button>
       </div>
-      <div class="complete" id="complete" hidden><strong>보물찾기 랠리 완주!</strong>4층 홈베이스 학생회 본부에 이 화면을 보여주고<br>상품을 받아 가세요</div>
+      <div class="complete" id="complete" hidden><strong>보물찾기 랠리 완주!</strong>4층 홈베이스 학생회 본부에 이 화면을 보여주고<br>간식을 받아 가세요</div>
     </div>
   </section>
 
@@ -537,10 +537,11 @@ nav.tabs button[aria-current=page]{background:var(--cell-blue)}
       <div class="panel faq">
         <h2>자주 묻는 질문</h2>
         <details><summary>카메라가 안 켜져요</summary><p>폰 설정에서 이 브라우저의 카메라 권한을 허용해 주세요. 아이폰은 '동작 및 방향' 권한도 허용해야 AR이 돼요. 카톡 안에서 열었다면 오른쪽 위 메뉴의 [다른 브라우저로 열기]를 눌러 주세요.</p></details>
-        <details><summary>QR을 찍었는데 도장이 안 찍혀요</summary><p>트레이너 카드를 먼저 발급받아야 해요. 이미 받았다면 [보물찾기] 탭의 [QR 카메라 스캔 켜기]로 다시 찍어 보세요. 같은 장소는 한 번만 찍혀요.</p></details>
-        <details><summary>볼이 다 떨어졌어요</summary><p>도장을 하나 찍을 때마다 볼이 5개씩 충전돼요. 아직 안 간 보물 장소를 찾아가 보세요!</p></details>
-        <details><summary>폰을 바꿨더니 카드가 없어졌어요</summary><p>새 폰에서 같은 학번·이름으로 다시 등록하면 원래 카드(번호·도장·도감)가 그대로 돌아와요. 볼 개수만 처음부터 다시 세요.</p></details>
-        <details><summary>도장을 다 모았어요! 상품은요?</summary><p>[보물찾기] 탭의 완주 화면을 학생회 본부에 보여주면 상품을 받을 수 있어요.</p></details>
+        <details><summary>QR을 찍었는데 보물이 안 들어와요</summary><p>트레이너 카드를 먼저 발급받아야 해요. 이미 받았다면 [보물찾기] 탭의 [QR 카메라 스캔 켜기]로 다시 찍어 보세요. 같은 장소는 한 번만 찍혀요.</p></details>
+        <details><summary>볼이 다 떨어졌어요</summary><p>보물을 1개 찾을 때마다 남목볼이 5개씩 충전돼요. 아직 안 간 보물 장소를 찾아가 보세요!</p></details>
+        <details><summary>폰을 바꿨더니 카드가 없어졌어요</summary><p>새 폰에서 같은 학번·이름으로 다시 등록하면 원래 카드(번호·보물·도감)가 그대로 돌아와요. 볼 개수만 처음부터 다시 세요.</p></details>
+        <details><summary>보물 4개를 다 모았어요! 간식은요?</summary><p>[보물찾기] 탭의 완주 화면을 4층 홈베이스 학생회 본부에 보여주면 간식을 받을 수 있어요.</p></details>
+        <details><summary>보물찾기 랠리 하면 출석 인정돼요?</summary><p>아니요! 출석 인정·포토부스는 리플렛 도장판(동아리 부스 탐방 퀘스트)으로만 돼요. 부스 2곳 이상 체험하고 스티커를 받아 오세요.</p></details>
       </div>
     </div>
   </section>
@@ -953,7 +954,7 @@ async function doVisit(stop, key){
   try {
     const r = await api('visit', { no:S.card.no, token:S.card.token, stop, key });
     S.visits = r.visits; saveS();
-    if (!r.already){ justStamped = stop; toast(`${r.stopName} 도장 쾅! 볼 +${BALLS_PER_STAMP}`); }
+    if (!r.already){ justStamped = stop; toast(`${r.stopName} 보물 발견! 남목볼 +${BALLS_PER_STAMP}`); }
     else toast(`${r.stopName}은 이미 찍었어요`);
     show('Stamp');
   } catch(err){ toast(err.message); }
@@ -1129,7 +1130,7 @@ function resetBall(){ ballEl.style.transition = 'none'; ballEl.style.transform =
 let drag = null;
 ballEl.addEventListener('pointerdown', e => {
   if (busy) return;
-  if (balls() === 0){ flash('볼이 없어요!'); toast(`도장을 찍으면 볼이 ${BALLS_PER_STAMP}개 충전돼요`); return; }
+  if (balls() === 0){ flash('볼이 없어요!'); toast(`보물을 찾으면 남목볼이 ${BALLS_PER_STAMP}개 충전돼요`); return; }
   if (monState !== 'idle') return;
   ballEl.setPointerCapture(e.pointerId);
   const r = ballEl.getBoundingClientRect();
@@ -1253,14 +1254,14 @@ const FESTIVAL = {
       { name: '지적대화', room: '305', desc: '미니북제작/퀴즈' },
       { name: '사회이슈탐구', room: '413', desc: '인형제작/퀴즈' },
       { name: '수헬리베', room: '212', desc: '골든 레인' },
-      { name: '크레파스', room: '514 (음악실)', desc: '퀴즈/성량테스트' },
+      { name: '크레파스', room: '309', desc: '퀴즈/성량테스트' },
       { name: '여가활용', room: '111', desc: '작품관람/음료교환' },
       { name: '레잇', room: '412', desc: '식물표본제작 및 구조 관찰' },
       { name: 'Ai', room: '컴퓨터실', desc: 'Ai와 묵.찌.빠' },
       { name: '소설', room: '403', desc: '문학오락실' },
       { name: '아틀리에', room: '406', desc: '예술가를 잡아라!: 1분 발명소' },
       { name: '케라', room: '312', desc: '컵케이크 만들기 with Ai' },
-      { name: '식품조리', room: '313', desc: '과일모찌 만들기' },
+      { name: '식품조리', room: '313', desc: '과일모찌만들기/퀴즈' },
       { name: '방송부', room: '401', desc: '가상방송부체험형 방탈출' },
       { name: '두드림', room: '402', desc: '모루꽃만들기/교육명언캘리그라피' },
       { name: '역동', room: '311', desc: '나만의 문화유산키링' },
@@ -1371,7 +1372,8 @@ function openInfo(id){
     const shown = F.clubs.list.filter(r => clubFilter === '전체' || floorOf(r) === clubFilter);
     body = `<div class="meta"><span>${tx(F.clubs.time)}</span><span>${F.clubs.list.length}개 동아리</span></div>
       <div class="filter" role="group" aria-label="층 선택">${groups.map(g => `<button type="button" data-bld="${g}" aria-pressed="${clubFilter===g}">${g}</button>`).join('')}</div>
-      <div class="tbl-wrap"><table class="ltable clubs"><colgroup><col style="width:27%"><col><col style="width:21%"></colgroup><tbody>${shown.map(r => `<tr><td class="gn">${tx(r.name)}</td><td>${tx(r.desc)}</td><td class="rm">${tx(r.room).replace(' (', '<br>(')}</td></tr>`).join('')}</tbody></table></div>`;
+      <div class="tbl-wrap"><table class="ltable clubs"><colgroup><col style="width:27%"><col><col style="width:21%"></colgroup><tbody>${shown.map(r => `<tr><td class="gn">${tx(r.name)}</td><td>${tx(r.desc)}</td><td class="rm">${tx(r.room).replace(' (', '<br>(')}</td></tr>`).join('')}</tbody></table></div>
+      <div class="callout"><b>동아리 부스 탐방 퀘스트 (리플렛 도장판)</b><br>• 부스 1곳 체험하면 부스 책임자가 스티커 1개<br>• 스티커 2개 이상 → 출석 인정 + 포토부스 1회 이용<br>• 스티커 4개 이상 → 4층 홈베이스 학생회 부스에서 선물<br><small>앱의 보물찾기 랠리와는 별개예요. 1·2학년은 종례 때 담임 선생님이 도장판을 확인해요.</small></div>`;
   }
   if (id === 'stage'){
     const table = part => { const P = F.stage[part]; return `<div class="part-h"><b>${part}부</b><span>${tx(P.time)} · ${tx(P.place)}</span></div>
@@ -1386,7 +1388,7 @@ function openInfo(id){
       </div></div>`;
   }
   if (id === 'hq') body = `<ol class="hq-list">${F.booths.map((r,i) => `<li><b>${i+1} - ${tx(r.name)}${r.place ? `[${tx(r.place)}]` : ''}</b>${r.desc ? `<span>• ${tx(r.desc)}</span>` : ''}</li>`).join('')}</ol>
-      <div class="callout">도장 4개를 다 모았다면 [보물찾기] 탭의 완주 화면을 4층 홈베이스 본부에 보여주고 상품을 받으세요!</div>
+      <div class="callout">• 보물찾기 랠리 보물 4개 → [보물찾기] 탭 완주 화면을 보여주고 간식 받기<br>• 리플렛 도장판 스티커 4개 이상 → 선물 받기<br>• 스티커 2개 이상이면 포토부스 1회 이용 가능</div>
       ${kakaoBase() ? `<b style="font-size:16px;font-weight:700">본부에 오기 어려우면 카톡으로 물어보세요</b><a class="ask-btn" href="${kakaoChat()}" target="_blank" rel="noopener">${KAKAO_SVG}학생회에 카톡 문의하기</a><a class="btn blue small" href="${kakaoFriend()}" target="_blank" rel="noopener" style="text-decoration:none">채널 추가하고 공연·이벤트 알림 받기</a>` : ''}`;
   if (id === 'safety') body = `<b class="safe-h">축제 안전 기본 수칙</b><ul class="safe">${F.safety.map(t => `<li>${tx(t)}</li>`).join('')}</ul>
       <span class="pill-h green" style="font-size:20px;margin-top:6px">비상연락망</span>
@@ -1529,7 +1531,7 @@ $('adminLogin').addEventListener('submit', async e => {
       const url = `${base}?${isFind ? 'find' : 'stop'}=${encodeURIComponent(s.id)}&k=${encodeURIComponent(s.key)}`;
       let svg = '';
       if (typeof qrcode !== 'undefined'){ const q = qrcode(0, 'M'); q.addData(url); q.make(); svg = q.createSvgTag({ cellSize:6, margin:2, scalable:true }); }
-      return `<div class="qr-card"><span class="mini" style="font-family:var(--display);font-size:20px"><span class="g">남목</span><span class="o">몬</span><span class="r">고!</span> ${isFind ? '나를 찾아줘' : '보물찾기 랠리'}</span><div class="qr">${svg}</div><b>${esc(s.name)}</b><small>${isFind ? '찾았다! 카메라로 찍어서 AR 친구를 만나요' : '카메라로 찍으면 도장 + 볼 ' + BALLS_PER_STAMP + '개'}</small></div>`;
+      return `<div class="qr-card"><span class="mini" style="font-family:var(--display);font-size:20px"><span class="g">남목</span><span class="o">몬</span><span class="r">고!</span> ${isFind ? '나를 찾아줘' : '보물찾기 랠리'}</span><div class="qr">${svg}</div><b>${esc(s.name)}</b><small>${isFind ? '찾았다! 카메라로 찍어서 AR 친구를 만나요' : '카메라로 찍으면 보물 1개 + 남목볼 ' + BALLS_PER_STAMP + '개'}</small></div>`;
     }).join('');
     $('adminLogin').hidden = true; $('qrArea').hidden = false;
   } catch(err){ $('adminError').textContent = err.message; }
@@ -1557,7 +1559,7 @@ $('printBtn').addEventListener('click', () => window.print());
     } catch(e){ /* 오프라인이면 저장된 기록으로 계속 */ }
   } else {
     show('Register');
-    if (lsGet('nmg_pending_stop', null)){ $('pendingStopHint').hidden = false; $('pendingStopHint').textContent = '보물찾기 QR을 찍었어요! 트레이너 등록을 마치면 바로 도장이 찍혀요.'; }
+    if (lsGet('nmg_pending_stop', null)){ $('pendingStopHint').hidden = false; $('pendingStopHint').textContent = '보물찾기 QR을 찍었어요! 트레이너 등록을 마치면 바로 보물이 들어와요.'; }
   }
 })();
 </script>
